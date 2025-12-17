@@ -1,0 +1,9 @@
+FROM node:18-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+COPY . .
+# Use non-root user for security (Industry Standard)
+USER node
+EXPOSE 5000
+CMD ["node", "server.js"]

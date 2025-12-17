@@ -1,32 +1,49 @@
 .all-products-section {
   display: flex;
   flex-direction: column;
+  background-color: #0f172a;
+  /* Main Dark BG */
+  min-height: 100vh;
 }
 
-@media screen and (min-width: 768px) {
+@media screen and (min-width: 992px) {
   .all-products-section {
     flex-direction: row;
-    justify-content: space-between;
+    justify-content: flex-start;
+    /* Fix: Don't center the flex items, keep sidebar left */
+    gap: 32px;
+    max-width: 1200px;
+    /* Optional: Limit max width */
+    margin: 0 auto;
+    /* Center the whole container */
   }
 }
 
-@media screen and (min-width: 768px) {
+.all-products-container {
+  padding: 24px;
+  width: 100%;
+}
+
+@media screen and (min-width: 992px) {
   .all-products-container {
-    margin-left: 30px;
     width: 70%;
+    /* Give space for Sidebar (25-30%) */
+    padding-left: 0;
+    /* Clean alignment */
   }
 }
 
 .products-heading {
-  color: #475569;
-  font-family: 'Roboto';
-  font-size: 20px;
-  font-weight: 500;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 24px;
 }
 
 @media screen and (min-width: 768px) {
   .products-heading {
-    font-size: 32px;
+    font-size: 2rem;
   }
 }
 
@@ -35,63 +52,31 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding-bottom: 64px;
   margin-top: 48px;
-}
-
-@media screen and (min-width: 768px) {
-  .no-products-view {
-    margin-left: 30px;
-    width: 70%;
-    padding-bottom: 0;
-    margin-top: 0px;
-  }
+  padding: 20px;
+  width: auto;
+  /* Fix: Take full width of the parent */
+  flex-grow: 1;
+  /* Fix: Grow to fill height if needed */
 }
 
 .no-products-img {
   width: 250px;
   height: 180px;
-}
-
-@media screen and (min-width: 768px) {
-  .no-products-img {
-    width: 459px;
-    height: 315px;
-  }
+  margin-bottom: 20px;
 }
 
 .no-products-heading {
-  color: #171f46;
-  font-family: 'Roboto';
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.3px;
-}
-
-@media screen and (min-width: 768px) {
-  .no-products-heading {
-    margin-top: 32px;
-    font-size: 24px;
-  }
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
 .no-products-description {
   text-align: center;
-  color: #64748b;
-  font-family: 'Roboto';
-  font-size: 14px;
-  width: 90%;
-  max-width: 288px;
-  line-height: 1.3;
-}
-
-@media screen and (min-width: 768px) {
-  .no-products-description {
-    margin-top: 12px;
-    font-size: 18px;
-    width: 60%;
-    max-width: 466px;
-  }
+  color: var(--text-secondary);
+  font-size: 1rem;
 }
 
 .products-error-view-container {
@@ -100,59 +85,41 @@
   justify-content: center;
   align-items: center;
   margin-top: 48px;
-  padding-bottom: 64px;
-}
-
-@media screen and (min-width: 768px) {
-  .products-error-view-container {
-    margin-top: 0px;
-    margin-left: 30px;
-    width: 70%;
-    padding-bottom: 0;
-  }
+  padding: 20px;
 }
 
 .products-failure-img {
   width: 250px;
   height: 200px;
-}
-
-@media screen and (min-width: 768px) {
-  .products-failure-img {
-    width: 400px;
-    height: 350px;
-  }
+  margin-bottom: 20px;
 }
 
 .product-failure-heading-text {
-  color: #171f46;
-  font-family: 'Roboto';
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-@media screen and (min-width: 768px) {
-  .product-failure-heading-text {
-    font-size: 24px;
-  }
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
 .products-failure-description {
   text-align: center;
-  color: #64748b;
-  font-family: 'Roboto';
-  font-size: 14px;
-  width: 90%;
-  max-width: 288px;
-  line-height: 1.3;
+  color: var(--text-secondary);
+  font-size: 1rem;
 }
 
-@media screen and (min-width: 768px) {
-  .products-failure-description {
-    font-size: 18px;
-    width: 60%;
-    max-width: 466px;
+.products-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px;
+  list-style: none;
+  padding: 0;
+}
+
+@media screen and (min-width: 992px) {
+  .products-list {
+    grid-template-columns: repeat(3, 1fr);
+    /* Force 3 columns */
+    gap: 32px;
   }
 }
 
@@ -160,17 +127,6 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-}
-
-@media screen and (min-width: 768px) {
-  .products-loader-container {
-    width: 70%;
-  }
-}
-
-.products-list {
-  display: flex;
-  flex-wrap: wrap;
-  padding-left: 0;
+  height: 50vh;
+  width: 100%;
 }

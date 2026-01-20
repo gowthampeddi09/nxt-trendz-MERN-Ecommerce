@@ -5,22 +5,22 @@
 
 A complete, scalable, and secure E-commerce solution featuring real-time tracking, AI recommendations, and a robust seller dashboard.
 
-## 🌟 Key Features
-- **🛒 Full Shopping Lifecycle**: Cart, Checkout, Payments, Orders.
-- **🔍 Intelligent Search**: Finds products by context (brand, description).
-- **⚡ Real-Time**: Order status updates push instantly to the user (WebSockets).
-- **🛡️ Secure**: Enterprise-grade security with Helmet, RateLimiting, and HttpOnly Cookies.
-- **📱 Responsive**: Works perfectly on Desktop, Tablet, and Mobile.
-- **👨‍💼 Seller Portal**: Dashboard for inventory and revenue management.
+## Key Features
+- **Full Shopping Lifecycle**: Cart, Checkout, Payments, Orders.
+- **Intelligent Search**: Finds products by context (brand, description).
+- **Real-Time**: Order status updates push instantly to the user (WebSockets).
+- **Secure**: Enterprise-grade security with Helmet, RateLimiting, and HttpOnly Cookies.
+- **Responsive**: Works perfectly on Desktop, Tablet, and Mobile.
+- **Seller Portal**: Dashboard for inventory and revenue management.
 
-## 🛠️ Technology Stack
+## Technology Stack
 - **Frontend**: React.js, Context API, CSS Modules.
 - **Backend**: Node.js, Express.js.
 - **Database**: MongoDB (with Indexing).
 - **Real-Time**: Socket.io.
 - **Auth**: JWT (HttpOnly Cookies) + BCrypt.
 
-## 📂 Project Structure
+## Project Structure
 ```
 /
 ├── server/                 # Backend Node App
@@ -36,7 +36,7 @@ A complete, scalable, and secure E-commerce solution featuring real-time trackin
 └── ...
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Installation
 ```bash
@@ -52,7 +52,7 @@ cd ..
 npm install
 ```
 
-## 🔒 Security & Quality
+## Security & Quality
 - **Validation**: Server-side request validation using **Zod**.
 - **Protection**: Rate Limiting, Helmet Headers, and HttpOnly Cookies.
 - **Code Style**: Enforced via **ESLint** and **Prettier**.

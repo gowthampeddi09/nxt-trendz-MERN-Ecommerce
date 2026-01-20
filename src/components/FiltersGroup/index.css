@@ -1,189 +1,189 @@
 /* Premium Filters Panel */
 .filters-group-container {
-  margin-top: 16px;
-  padding: 24px;
-  background-color: rgba(30, 41, 59, 0.4);
-  /* Glass pane */
-  backdrop-filter: blur(12px);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  /* Subtle border */
-  height: fit-content;
+    margin-top: 16px;
+    padding: 24px;
+    background-color: rgba(30, 41, 59, 0.4);
+    /* Glass pane */
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    /* Subtle border */
+    height: fit-content;
 }
 
 @media screen and (min-width: 768px) {
-  .filters-group-container {
-    width: 280px;
-    /* Fixed width for sidebar */
-    flex-shrink: 0;
-  }
+    .filters-group-container {
+        width: 280px;
+        /* Fixed width for sidebar */
+        flex-shrink: 0;
+    }
 }
 
 /* Modern Search Bar */
 .search-input-container {
-  display: flex;
-  align-items: center;
-  background-color: rgba(15, 23, 42, 0.6);
-  border-radius: 12px;
-  /* Pill shape */
-  padding: 12px 16px;
-  margin-bottom: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    background-color: rgba(15, 23, 42, 0.6);
+    border-radius: 12px;
+    /* Pill shape */
+    padding: 12px 16px;
+    margin-bottom: 32px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s;
 }
 
 .search-input-container:focus-within {
-  border-color: #6366f1;
-  /* Indigo focus */
-  background-color: rgba(15, 23, 42, 0.8);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    border-color: #6366f1;
+    /* Indigo focus */
+    background-color: rgba(15, 23, 42, 0.8);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
 }
 
 .search-input {
-  color: #ffffff;
-  font-family: var(--font-main);
-  font-size: 0.95rem;
-  flex-grow: 1;
-  border: none;
-  outline: none;
-  background-color: transparent;
-  font-weight: 500;
+    color: #ffffff;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    font-weight: 500;
 }
 
 .search-input::placeholder {
-  color: #64748b;
+    color: #64748b;
 }
 
 .search-icon {
-  width: 18px;
-  height: 18px;
-  color: #94a3b8;
+    width: 18px;
+    height: 18px;
+    color: #94a3b8;
 }
 
 /* Categories */
 .category-heading {
-  color: #ffffff;
-  font-family: var(--font-main);
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 16px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-  color: #94a3b8;
-  /* Muted header */
+    color: #ffffff;
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    /* Muted header */
 }
 
 .category-list {
-  list-style-type: none;
-  padding: 0;
-  margin-bottom: 32px;
+    list-style-type: none;
+    padding: 0;
+    margin-bottom: 32px;
 }
 
 .category-item {
-  margin-bottom: 8px;
+    margin-bottom: 8px;
 }
 
 /* Category Alignment */
 .category-btn {
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 8px 12px;
-  text-align: left;
-  width: 100%;
-  border-radius: 8px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    text-align: left;
+    width: 100%;
+    border-radius: 8px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
 }
 
 .category-btn:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
 .category-btn.active {
-  background-color: rgba(99, 102, 241, 0.2);
-  /* Indigo tint */
-  border: 1px solid rgba(99, 102, 241, 0.3);
+    background-color: rgba(99, 102, 241, 0.2);
+    /* Indigo tint */
+    border: 1px solid rgba(99, 102, 241, 0.3);
 }
 
 .category-name {
-  color: #cbd5e1;
-  font-family: var(--font-main);
-  font-size: 0.95rem;
-  font-weight: 500;
-  margin: 0;
-  padding-left: 8px;
+    color: #cbd5e1;
+    font-family: var(--font-main);
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin: 0;
+    padding-left: 8px;
 }
 
 .category-name.active {
-  color: #818cf8;
-  /* Lighter Indigo */
-  font-weight: 700;
+    color: #818cf8;
+    /* Lighter Indigo */
+    font-weight: 700;
 }
 
 /* Rating Visibility - Add Dark Background to Stars Container */
 /* Rating Visibility - Add Dark Background to Stars Container */
 .rating-item {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background-color: rgba(15, 23, 42, 0.4);
-  /* Dark backing for visibility */
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: rgba(15, 23, 42, 0.4);
+    /* Dark backing for visibility */
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s;
 }
 
 .rating-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.1);
 }
 
 .rating-item.active {
-  background-color: rgba(99, 102, 241, 0.2);
-  border-color: #4f46e5;
+    background-color: rgba(99, 102, 241, 0.2);
+    border-color: #4f46e5;
 }
 
 .rating-image {
-  height: 20px;
-  margin-right: 12px;
-  object-fit: contain;
-  /* Filter only if needed, but usually assets are yellow/gold */
+    height: 20px;
+    margin-right: 12px;
+    object-fit: contain;
+    /* Filter only if needed, but usually assets are yellow/gold */
 }
 
 .up {
-  color: #94a3b8;
-  font-family: var(--font-main);
-  font-size: 0.85rem;
-  font-weight: 600;
+    color: #94a3b8;
+    font-family: var(--font-main);
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 .rating-item.active .up {
-  color: #ffffff;
+    color: #ffffff;
 }
 
 /* Clear Filters Button */
 .clear-btn {
-  background-color: transparent;
-  color: #ef4444;
-  /* Red for destructive/clean action */
-  font-family: var(--font-main);
-  font-size: 0.9rem;
-  font-weight: 600;
-  border: 1px solid rgba(239, 68, 68, 0.5);
-  padding: 12px 24px;
-  border-radius: 8px;
-  margin-top: 20px;
-  cursor: pointer;
-  width: 100%;
-  transition: all 0.2s;
+    background-color: transparent;
+    color: #ef4444;
+    /* Red for destructive/clean action */
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    padding: 12px 24px;
+    border-radius: 8px;
+    margin-top: 20px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
 }
 
 .clear-btn:hover {
-  background-color: rgba(239, 68, 68, 0.1);
-  border-color: #ef4444;
-  transform: translateY(-2px);
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    transform: translateY(-2px);
 }

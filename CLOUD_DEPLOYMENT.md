@@ -1,4 +1,4 @@
-# Cloud Deployment Guide ☁️
+# Cloud Deployment Guide
 
 ![Enterprise AWS Architecture](aws_architecture.png)
 

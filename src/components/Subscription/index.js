@@ -1,14 +1,38 @@
 import { useState } from 'react'
 import Header from '../Header'
-import { Crown, Zap, Truck, Shield, CreditCard } from 'lucide-react'
+import { Crown, Zap, Truck, Shield } from 'lucide-react'
+import PayPalButtonWrapper from '../PayPalButtonWrapper'
 import './index.css'
+
+import API_BASE_URL from '../../config/api'
+import Cookies from 'js-cookie'
 
 const Subscription = () => {
     const [plan, setPlan] = useState('monthly')
 
-    const handleSubscribe = () => {
-        alert('Mock Payment Integration: Subscription Successful! Welcome to Prime.')
-        // Logic to update user role/status in backend would go here.
+    const handleSubscribe = async () => {
+        // Mock Payment Integration
+        const jwtToken = Cookies.get('nxt_trendz_token')
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/users/mock-upgrade`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${jwtToken}`,
+                    'Content-Type': 'application/json',
+                },
+            })
+
+            if (response.ok) {
+                alert('Mock Payment Integration: Subscription Successful! Welcome to Prime.')
+                window.location.reload() // Reload to reflect changes
+            } else {
+                alert('Upgrade failed. Please try again.')
+            }
+        } catch (e) {
+            console.error(e)
+            alert('Connection failed')
+        }
     }
 
     return (
@@ -60,39 +84,26 @@ const Subscription = () => {
 
                     <div className="payment-form-container">
                         <h3>Secure Payment</h3>
-                        <div className="card-input-wrapper">
-                            <label>Cardholder Name</label>
-                            <input type="text" placeholder="John Doe" className="input-field" />
-                        </div>
-                        <div className="card-input-wrapper">
-                            <label>Card Number</label>
-                            <div className="input-with-icon">
-                                <CreditCard className="input-icon" />
-                                <input
-                                    type="text"
-                                    placeholder="0000 0000 0000 0000"
-                                    className="input-field pl-10"
-                                />
-                            </div>
-                        </div>
-                        <div className="form-row">
-                            <div className="card-input-wrapper">
-                                <label>Expiry Date</label>
-                                <input type="text" placeholder="MM/YY" className="input-field" />
-                            </div>
-                            <div className="card-input-wrapper">
-                                <label>CVV</label>
-                                <input type="text" placeholder="123" className="input-field" />
-                            </div>
+
+                        <div className="subscription-summary">
+                            <p>
+                                You are upgrading to{' '}
+                                <strong>{plan === 'monthly' ? 'Monthly' : 'Yearly'}</strong> Plan
+                            </p>
+                            <p className="total-amount-display">
+                                Total to Pay: ₹{plan === 'monthly' ? '129' : '999'}
+                            </p>
                         </div>
 
-                        <button className="subscribe-btn" onClick={handleSubscribe}>
-                            Pay {plan === 'monthly' ? '₹129' : '₹999'} & Start Trial
-                        </button>
+                        <PayPalButtonWrapper
+                            amount={plan === 'monthly' ? 129 : 999}
+                            onSuccess={handleSubscribe}
+                            onError={() => alert('Payment failed. Please try again.')}
+                        />
 
                         <div className="secure-badge">
                             <Shield className="w-3 h-3 mr-1" />
-                            <span>256-bit SSL Encrypted Payment</span>
+                            <span>Powered by PayPal Secure Payments</span>
                         </div>
                     </div>
                 </div>

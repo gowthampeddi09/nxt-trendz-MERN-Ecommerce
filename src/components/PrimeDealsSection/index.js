@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import Cookies from 'js-cookie'
-import Loader from 'react-loader-spinner'
+import { ThreeDots } from 'react-loader-spinner'
 
+import API_BASE_URL from '../../config/api'
 import ProductCard from '../ProductCard'
 import './index.css'
 
@@ -23,29 +24,34 @@ const PrimeDealsSection = () => {
     const getPrimeDeals = async () => {
         setApiStatus(apiStatusConstants.inProgress)
 
-        const jwtToken = Cookies.get('jwt_token')
+        const jwtToken = Cookies.get('nxt_trendz_token')
 
-        const apiUrl = 'https://apis.ccbp.in/prime-deals'
+        const apiUrl = `${API_BASE_URL}/products/prime-deals`
         const options = {
             headers: {
                 Authorization: `Bearer ${jwtToken}`,
             },
             method: 'GET',
         }
-        const response = await fetch(apiUrl, options)
-        if (response.ok === true) {
-            const fetchedData = await response.json()
-            const updatedData = fetchedData.prime_deals.map((product) => ({
-                title: product.title,
-                brand: product.brand,
-                price: product.price,
-                id: product.id,
-                imageUrl: product.image_url,
-                rating: product.rating,
-            }))
-            setPrimeDeals(updatedData)
-            setApiStatus(apiStatusConstants.success)
-        } else if (response.status === 401) {
+
+        try {
+            const response = await fetch(apiUrl, options)
+            if (response.ok === true) {
+                const fetchedData = await response.json()
+                const updatedData = fetchedData.prime_deals.map((product) => ({
+                    title: product.title,
+                    brand: product.brand,
+                    price: product.price,
+                    id: product.id,
+                    imageUrl: product.image_url,
+                    rating: product.rating,
+                }))
+                setPrimeDeals(updatedData)
+                setApiStatus(apiStatusConstants.success)
+            } else {
+                setApiStatus(apiStatusConstants.failure)
+            }
+        } catch (e) {
             setApiStatus(apiStatusConstants.failure)
         }
     }
@@ -71,7 +77,7 @@ const PrimeDealsSection = () => {
 
     const renderLoadingView = () => (
         <div className="primedeals-loader-container">
-            <Loader type="ThreeDots" color="#0b69ff" height="50" width="50" />
+            <ThreeDots color="#0b69ff" height="50" width="50" />
         </div>
     )
 

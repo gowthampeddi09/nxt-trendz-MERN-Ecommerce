@@ -27,18 +27,24 @@ const userSchema = mongoose.Schema(
         },
         avatarUrl: {
             type: String,
-            default: ''
+            default: '',
         },
         wishlist: [
             {
-                type: Number, // Storing product ID (Number) to reference simpler external logic
-                required: false
-            }
-        ]
+                type: Number,
+                required: false,
+            },
+        ],
+        cart: [
+            {
+                product: { type: Number, required: true }, // Custom ID
+                quantity: { type: Number, required: true, default: 1 },
+            },
+        ],
     },
     {
         timestamps: true,
-    },
+    }
 )
 
 // Methods for password comparison could go here

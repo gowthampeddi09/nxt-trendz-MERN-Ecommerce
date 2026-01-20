@@ -10,7 +10,8 @@ const CartItem = (props) => (
         {(value) => {
             const { removeCartItem, addCartItem } = value
             const { cartItemDetails } = props
-            const { id, title, brand, quantity, price, imageUrl } = cartItemDetails
+            const { id, title, brand, quantity, price, imageUrl, image_url } = cartItemDetails
+            const image = imageUrl || image_url
 
             const onRemoveCartItem = () => {
                 removeCartItem(id)
@@ -30,7 +31,7 @@ const CartItem = (props) => (
 
             return (
                 <li className="cart-item">
-                    <img className="cart-product-image" src={imageUrl} alt={title} />
+                    <img className="cart-product-image" src={image} alt={title} />
                     <div className="cart-item-details-container">
                         <div className="cart-product-title-brand-container">
                             <p className="cart-product-title">{title}</p>

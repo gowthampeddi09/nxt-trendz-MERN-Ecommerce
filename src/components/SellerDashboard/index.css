@@ -168,6 +168,8 @@ label {
     font-size: 1rem;
     transition: all 0.2s;
     background-color: #fff;
+    color: #1e293b;
+    /* Fix for invisible text */
 }
 
 .seller-input:focus {

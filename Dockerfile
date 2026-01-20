@@ -6,7 +6,7 @@ RUN npm ci
 
 
 # Directly set the API URL (Minikube Build Workaround)
-ENV REACT_APP_API_URL=http://127.0.0.1:5000
+ENV REACT_APP_API_URL=http://127.0.0.1:5000/api
 
 COPY . .
 # Build the production bundle

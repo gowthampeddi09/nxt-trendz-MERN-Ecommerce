@@ -23,49 +23,81 @@ const addOrderItems = async (req, res) => {
             const Product = require('../models/Product')
 
             // 1. Extract IDs from request
-            const productIds = orderItems.map(item => item.product) // These are custom Number IDs
+            const productIds = orderItems.map((item) => item.product) // These are custom Number IDs
 
             // 2. Batch Fetch all products (O(1) Query)
             const productsFromDb = await Product.find({ id: { $in: productIds } })
 
             // 3. Create Map for O(1) Lookup
             const productMap = {}
-            productsFromDb.forEach(p => { productMap[p.id] = p })
-
-            const dbOrderItems = []
-
-            for (const item of orderItems) {
-                const productFromDb = productMap[item.product]
-
-                if (!productFromDb) {
-                    throw new Error(`Product with ID ${item.product} not found`)
-                }
-
-                // Future: Check Stock here
-                // if (productFromDb.countInStock < item.quantity) { ... }
-
-                dbOrderItems.push({
-                    title: item.title,
-                    quantity: item.quantity,
-                    image_url: item.image_url,
-                    price: item.price,
-                    product: productFromDb._id // Link ObjectId
-                })
-            }
-
-            const order = new Order({
-                orderItems: dbOrderItems,
-                user: req.user._id,
-                shippingAddress,
-                paymentMethod,
-                itemsPrice,
-                taxPrice,
-                shippingPrice,
-                totalPrice,
+            productsFromDb.forEach((p) => {
+                productMap[p.id] = p
             })
 
-            const createdOrder = await order.save()
-            res.status(201).json(createdOrder)
+            const dbOrderItems = []
+            const successfulUpdates = [] // For Rollback
+
+            try {
+                for (const item of orderItems) {
+                    const productFromDb = productMap[item.product]
+
+                    if (!productFromDb) {
+                        throw new Error(`Product with ID ${item.product} not found`)
+                    }
+
+                    // ATOMIC UPDATE (Fixing Inventory Race Condition)
+                    // Decrement stock only if sufficient stock exists
+                    const updatedProduct = await Product.findOneAndUpdate(
+                        {
+                            id: item.product,
+                            countInStock: { $gte: item.quantity },
+                        },
+                        { $inc: { countInStock: -item.quantity } },
+                        { new: true }
+                    )
+
+                    if (!updatedProduct) {
+                        throw new Error(
+                            `Product '${item.title}' is out of stock (or insufficient quantity)`
+                        )
+                    }
+
+                    // Track for potential rollback
+                    successfulUpdates.push({ id: item.product, quantity: item.quantity })
+
+                    dbOrderItems.push({
+                        title: item.title,
+                        quantity: item.quantity,
+                        image_url: item.image_url,
+                        price: item.price,
+                        product: productFromDb._id, // Link ObjectId
+                    })
+                }
+
+                const order = new Order({
+                    orderItems: dbOrderItems,
+                    user: req.user._id,
+                    shippingAddress,
+                    paymentMethod,
+                    itemsPrice,
+                    taxPrice,
+                    shippingPrice,
+                    totalPrice,
+                })
+
+                const createdOrder = await order.save()
+                res.status(201).json(createdOrder)
+            } catch (err) {
+                // ROLLBACK: Restore stock for items that were successfully decremented before the error
+                console.error('Order Failed, Rolling back stock...', err.message)
+                for (const update of successfulUpdates) {
+                    await Product.findOneAndUpdate(
+                        { id: update.id },
+                        { $inc: { countInStock: update.quantity } }
+                    )
+                }
+                res.status(400).json({ error_msg: err.message })
+            }
         } catch (error) {
             console.error(error)
             res.status(500).json({ error_msg: error.message })
@@ -116,7 +148,7 @@ const getSellerStats = async (req, res) => {
             return res.json({ totalOrders: 0, totalRevenue: 0, recentOrders: [] })
         }
 
-        const myProductIds = myProducts.map(p => p._id.toString())
+        const myProductIds = myProducts.map((p) => p._id.toString())
 
         // 2. Find orders that contain ANY of these products
         const orders = await Order.find({ 'orderItems.product': { $in: myProductIds } })
@@ -134,7 +166,7 @@ const getSellerStats = async (req, res) => {
 
             for (const item of order.orderItems) {
                 if (myProductIds.includes(item.product.toString())) {
-                    orderRevenueForSeller += (item.price * item.quantity)
+                    orderRevenueForSeller += item.price * item.quantity
                     hasSellerItem = true
                 }
             }
@@ -151,7 +183,7 @@ const getSellerStats = async (req, res) => {
                         total: orderRevenueForSeller, // Show only the portion relevant to seller
                         isPaid: order.isPaid,
                         isDelivered: order.isDelivered,
-                        itemCount: order.orderItems.length // Total items in packet (maybe confusing? but simplest)
+                        itemCount: order.orderItems.length, // Total items in packet (maybe confusing? but simplest)
                     })
                 }
             }
@@ -162,7 +194,7 @@ const getSellerStats = async (req, res) => {
         res.json({
             totalOrders,
             totalRevenue,
-            recentOrders
+            recentOrders,
         })
     } catch (error) {
         res.status(500).json({ error_msg: error.message })
@@ -185,13 +217,13 @@ const updateOrderStatus = async (req, res) => {
         }
 
         const validTransitions = {
-            'Pending': ['Processed'],
-            'Processed': ['Shipped'],
-            'Shipped': ['Delivered'],
-            'Delivered': []
+            Pending: ['Processed'],
+            Processed: ['Shipped'],
+            Shipped: ['Delivered'],
+            Delivered: [],
         }
 
-        // Allow Admin to force any state or just strict? Let's be strict but allow skipping for dev speed if needed. 
+        // Allow Admin to force any state or just strict? Let's be strict but allow skipping for dev speed if needed.
         // Strict Mode:
         /*
         if (!validTransitions[order.status].includes(status)) {
@@ -218,7 +250,7 @@ const updateOrderStatus = async (req, res) => {
         io.emit('order_updated', {
             orderId: updatedOrder._id,
             status: updatedOrder.status,
-            user: updatedOrder.user // Send user ID to filter on client
+            user: updatedOrder.user, // Send user ID to filter on client
         })
 
         res.json(updatedOrder)

@@ -23,6 +23,8 @@ spec:
           value: "mongodb://mongo-service:27017/nxttrendz"
         - name: JWT_SECRET
           value: "k8s-secret-123" # Hardcoded for demo, normally use K8s Secrets
+        - name: CLIENT_URL
+          value: "http://127.0.0.1"
         - name: PORT
           value: "5000"
 ---

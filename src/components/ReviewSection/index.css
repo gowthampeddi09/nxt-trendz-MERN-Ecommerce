@@ -167,3 +167,13 @@ input:focus {
     color: #64748b;
     font-style: italic;
 }
+
+.review-permission-notice {
+    background-color: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    padding: 24px;
+    border-radius: 8px;
+    text-align: center;
+    color: #475569;
+    margin-bottom: 32px;
+}

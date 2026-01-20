@@ -1,150 +1,125 @@
 const mongoose = require('mongoose')
 const dotenv = require('dotenv')
-const User = require('./models/User')
+const colors = require('colors')
+// Node 18+ has fetch built-in, so no explicit require for 'axios' or 'node-fetch' is strictly needed.
 const Product = require('./models/Product')
+
+const User = require('./models/User')
 const connectDB = require('./config/db')
 
 dotenv.config()
 
-connectDB()
+// Hardcoded fallback in case API fails
+const fallbackProducts = [
+    {
+        id: 1,
+        image_url: 'https://assets.ccbp.in/frontend/react-js/ecommerce/clothes-cap.png',
+        title: 'Wide Bowknot Hat',
+        price: 288,
+        brand: 'Sidewalk',
+        rating: 4.5,
+        category: 'Clothing',
+        description: 'A stylish wide bowknot hat perfect for sunny days.',
+        countInStock: 10,
+        availability: 'In Stock',
+    },
+    {
+        id: 2,
+        image_url: 'https://assets.ccbp.in/frontend/react-js/ecommerce/clothes-hoodie.png',
+        title: 'Plain Hoodie',
+        price: 300,
+        brand: 'Gap',
+        rating: 4.1,
+        category: 'Clothing',
+        description: 'Comfortable plain hoodie for casual wear.',
+        countInStock: 10,
+        availability: 'In Stock',
+    },
+    // ... (Keep the list short for fallback)
+]
 
-const importData = async () => {
+const runSeeder = async () => {
     try {
-        // 1. Clear existing data
+        await connectDB()
+
+        console.log('Clearing existing products...'.red.inverse)
         await Product.deleteMany()
-        await User.deleteMany()
 
-        console.log('Data Destroyed!')
-
-        // 2. Create Admin User
-        // In a real app, password should be hashed. For now, we store plain or hash later.
-        // Let's use bcrypt if installed, or plain for this step if I don't want to complicate imports yet.
-        const bcrypt = require('bcrypt')
-        const salt = await bcrypt.genSalt(10)
-        const hashedPassword = await bcrypt.hash('password123', salt)
-
-        const createdUsers = await User.insertMany([
-            {
-                username: 'rahul',
-                password: hashedPassword,
-                role: 'admin',
-            },
-            {
-                username: 'gowtham',
-                password: hashedPassword,
-                role: 'user',
-            }
-        ])
-
-        console.log('Users Imported!')
-
-        // 3. Fetch Products from External API
-        // Need to login first to get token
-        console.log('Logging in to external API...')
-        const loginRes = await fetch('https://apis.ccbp.in/login', {
-            method: 'POST',
-            body: JSON.stringify({ username: 'rahul', password: 'rahul@2021' }), // Common test credentials
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-
-        if (!loginRes.ok) {
-            throw new Error('Failed to login to external API to fetch data')
-        }
-
-        const loginData = await loginRes.json()
-        const jwtToken = loginData.jwt_token
-        console.log('Got JWT Token, fetching products...')
-
-        // We need 'node-fetch' or just use 'axios' if installed? I didn't install axios/node-fetch in backend.
-        // I only installed: express mongoose cors dotenv nodemon jsonwebtoken bcrypt
-        // I need to install 'axios' to fetch data.
-        // OR use built-in 'fetch' if Node 18+ (User has Node 20).
-
-        console.log('Fetching products from external API...')
-        // Support pagination or just fetch a large chunk. The API supports limit.
-        const response = await fetch('https://apis.ccbp.in/products?limit=100', {
-            headers: {
-                Authorization: `Bearer ${jwtToken}`
-            }
-        })
-        const data = await response.json()
-        const products = data.products
-
-        if (!products) {
-            throw new Error('No products found in response')
-        }
-
-        // 4. Map and Insert Products
-        // We need to fetch details for EACH product to get specific descriptions/similar products?
-        // The list API returns basic info. The details API returns more. 
-        // For a "startup" quality, we want rich data.
-        // Let's fetch details for the first 20 items to save time, or all if fast.
-
-        const detailedProducts = []
-        console.log(`Processing ${products.length} products...`)
-
-        for (const p of products) {
-            // Fetch details
-            const detailRes = await fetch(`https://apis.ccbp.in/products/${p.id}`, {
-                headers: {
-                    Authorization: `Bearer ${jwtToken}`
-                }
+        console.log('Finding a seller user...'.yellow)
+        let seller = await User.findOne({})
+        if (!seller) {
+            console.log('Creating default admin...'.cyan)
+            seller = await User.create({
+                username: 'admin',
+                password: 'password',
+                name: 'Admin User',
+                email: 'admin@example.com',
             })
-            if (detailRes.ok) {
-                const detailData = await detailRes.json()
-                // Dynamic Category Assignment
-                const t = detailData.title.toLowerCase()
-                let assignedCategory = 'Clothing' // Default
-
-                if (t.includes('toy') || t.includes('game') || t.includes('bear') || t.includes('lego') || t.includes('rabbit')) {
-                    assignedCategory = 'Toys'
-                } else if (t.includes('shirt') || t.includes('trousers') || t.includes('dress') || t.includes('hoodie') || t.includes('fit') || t.includes('saree') || t.includes('kurta')) {
-                    assignedCategory = 'Clothing'
-                } else if (t.includes('mobile') || t.includes('phone') || t.includes('laptop') || t.includes('bluetooth') || t.includes('watch') || t.includes('speaker')) {
-                    assignedCategory = 'Electronics'
-                } else if (t.includes('mixer') || t.includes('grinder') || t.includes('fryer') || t.includes('iron')) {
-                    assignedCategory = 'Appliances'
-                } else if (t.includes('tea') || t.includes('chocolate') || t.includes('oil') || t.includes('sugar') || t.includes('almonds')) {
-                    assignedCategory = 'Grocery'
-                }
-
-                detailedProducts.push({
-                    id: detailData.id,
-                    title: detailData.title,
-                    brand: detailData.brand,
-                    price: detailData.price,
-                    image_url: detailData.image_url,
-                    rating: detailData.rating,
-                    category: assignedCategory,
-                    description: detailData.description,
-                    availability: detailData.availability,
-                    total_reviews: detailData.total_reviews,
-                    similar_products: detailData.similar_products.map(sp => ({
-                        id: sp.id,
-                        title: sp.title,
-                        brand: sp.brand,
-                        price: sp.price,
-                        image_url: sp.image_url,
-                        rating: sp.rating,
-                        style: sp.style,
-                        total_reviews: sp.total_reviews,
-                        description: sp.description,
-                        availability: sp.availability
-                    }))
-                })
-            }
         }
 
-        await Product.insertMany(detailedProducts)
+        console.log('Attempting to fetch data from External API...'.blue)
+        let seedData = []
 
-        console.log('Products Imported!')
+        try {
+            // 1. Login to get Token
+            // Adapting to standard CCBP login payload
+            const loginResp = await fetch('https://apis.ccbp.in/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username: 'rahul', password: 'rahul@2021' }),
+            })
+
+            if (!loginResp.ok) throw new Error('Login failed')
+
+            const loginData = await loginResp.json()
+            const jwtToken = loginData.jwt_token
+
+            // 2. Fetch Products
+            const productResp = await fetch('https://apis.ccbp.in/products', {
+                headers: {
+                    Authorization: `Bearer ${jwtToken} `,
+                },
+            })
+
+            if (!productResp.ok) throw new Error('Fetch products failed')
+
+            const productData = await productResp.json()
+            seedData = productData.products
+
+            console.log(`Successfully fetched ${seedData.length} products from API!`.green.bold)
+        } catch (apiError) {
+            console.error(`API Fetch Failed: ${apiError.message} `.red)
+            console.log('Using Fallback Data instead...'.yellow)
+            seedData = fallbackProducts
+        }
+
+        // 3. Transform and Insert
+        console.log('Inserting products...'.green)
+        const finalProducts = seedData.map((p) => ({
+            id: Number(p.id),
+            title: p.title,
+            brand: p.brand,
+            price: p.price,
+            image_url: p.image_url,
+            rating: p.rating,
+            category: p.category || 'Clothing', // Default if missing
+            description: p.description || `Description for ${p.title}`, // Default if missing
+            countInStock: 25,
+            availability: 'In Stock',
+            seller: seller._id,
+            total_reviews: Math.floor(Math.random() * 50),
+        }))
+
+        await Product.insertMany(finalProducts)
+
+        console.log('Data Imported Successfully!'.green.inverse)
         process.exit()
-    } catch (error) {
-        console.error(`${error}`)
+    } catch (err) {
+        console.error(`${err} `.red.inverse)
         process.exit(1)
     }
 }
 
-importData()
+runSeeder()

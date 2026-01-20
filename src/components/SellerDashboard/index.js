@@ -21,7 +21,7 @@ const SellerDashboard = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setIsSubmitting(true)
-        const jwtToken = Cookies.get('jwt_token')
+        const jwtToken = Cookies.get('nxt_trendz_token')
 
         try {
             const response = await fetch(`${API_BASE_URL}/products`, {
@@ -61,7 +61,7 @@ const SellerDashboard = () => {
     const handleMarkDelivered = async (orderId) => {
         if (!window.confirm('Mark this order as Delivered?')) return
 
-        const jwtToken = Cookies.get('jwt_token')
+        const jwtToken = Cookies.get('nxt_trendz_token')
         try {
             const response = await fetch(`${API_BASE_URL}/orders/${orderId}/deliver`, {
                 method: 'PUT',
@@ -90,7 +90,7 @@ const SellerDashboard = () => {
     // Fetch Stats on Mount
     useState(() => {
         const fetchStats = async () => {
-            const jwtToken = Cookies.get('jwt_token')
+            const jwtToken = Cookies.get('nxt_trendz_token')
             try {
                 // Using the new stats endpoint
                 const response = await fetch(`${API_BASE_URL}/orders/stats`, {

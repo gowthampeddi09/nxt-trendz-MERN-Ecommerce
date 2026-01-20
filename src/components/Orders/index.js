@@ -1,7 +1,6 @@
-/* eslint-disable */
 import { Component } from 'react'
 import Cookies from 'js-cookie'
-import Loader from 'react-loader-spinner'
+import { ThreeDots } from 'react-loader-spinner'
 import Header from '../Header'
 import API_BASE_URL from '../../config/api'
 import OrderStatusTimeline from './OrderStatusTimeline'
@@ -15,23 +14,31 @@ const apiStatusConstants = {
 }
 
 class Orders extends Component {
-    state = {
-        ordersList: [],
-        apiStatus: apiStatusConstants.initial,
+    constructor(props) {
+        super(props)
+        this.state = {
+            ordersList: [],
+            apiStatus: apiStatusConstants.initial,
+        }
+
+        this.getOrders = this.getOrders.bind(this)
+        this.renderOrdersListView = this.renderOrdersListView.bind(this)
+        this.renderLoadingView = this.renderLoadingView.bind(this)
+        this.renderFailureView = this.renderFailureView.bind(this)
+        this.renderAllOrders = this.renderAllOrders.bind(this)
     }
 
     componentDidMount() {
         this.getOrders()
     }
 
-    getOrders = async () => {
+    async getOrders() {
         this.setState({
             apiStatus: apiStatusConstants.inProgress,
         })
 
         const jwtToken = Cookies.get('nxt_trendz_token')
 
-        // Note: Assuming backend route is /api/orders/myorders based on orderController.js
         const apiUrl = `${API_BASE_URL}/orders/myorders`
         const options = {
             headers: {
@@ -60,7 +67,7 @@ class Orders extends Component {
         }
     }
 
-    renderOrdersListView = () => {
+    renderOrdersListView() {
         const { ordersList } = this.state
         const shouldShowOrdersList = ordersList.length > 0
 
@@ -68,30 +75,45 @@ class Orders extends Component {
             <div className="orders-content">
                 <h1 className="orders-heading">My Orders</h1>
                 <ul className="orders-list">
-                    {ordersList.map(order => (
+                    {ordersList.map((order) => (
                         <li key={order._id} className="order-item">
                             <div className="order-header">
-                                <p className="order-id">Order ID: #{order._id.slice(-6).toUpperCase()}</p>
-                                <p className="order-date">{new Date(order.createdAt).toLocaleDateString()}</p>
-                                <span className={`order-status ${order.isPaid ? 'paid' : 'pending'}`}>
+                                <p className="order-id">
+                                    Order ID: #{order._id.slice(-6).toUpperCase()}
+                                </p>
+                                <p className="order-date">
+                                    {new Date(order.createdAt).toLocaleDateString()}
+                                </p>
+                                <span
+                                    className={`order-status ${order.isPaid ? 'paid' : 'pending'}`}
+                                >
                                     {order.isPaid ? 'Paid' : 'Processing'}
                                 </span>
                             </div>
 
                             <OrderStatusTimeline
-                                status={order.status || (order.isDelivered ? 'Delivered' : 'Pending')}
+                                status={
+                                    order.status || (order.isDelivered ? 'Delivered' : 'Pending')
+                                }
                                 dates={{
                                     Pending: order.createdAt,
                                     Processed: order.processedAt,
                                     Shipped: order.shippedAt,
-                                    Delivered: order.deliveredAt
+                                    Delivered: order.deliveredAt,
                                 }}
                             />
 
                             <div className="order-products">
-                                {order.orderItems.map(item => (
-                                    <div key={item.product || item._id} className="order-product-row">
-                                        <img src={item.image_url || item.imageUrl} alt={item.title} className="order-thumb" />
+                                {order.orderItems.map((item) => (
+                                    <div
+                                        key={item.product || item._id}
+                                        className="order-product-row"
+                                    >
+                                        <img
+                                            src={item.image_url || item.imageUrl}
+                                            alt={item.title}
+                                            className="order-thumb"
+                                        />
                                         <div className="order-details-col">
                                             <p className="order-product-name">{item.title}</p>
                                             <p className="order-qty">Qty: {item.quantity}</p>
@@ -107,10 +129,9 @@ class Orders extends Component {
                         </li>
                     ))}
                 </ul>
-            </div >
+            </div>
         ) : (
             <div className="no-orders-view">
-                {/* Placeholder image for empty orders */}
                 <h1 className="no-orders-heading">No Orders Found</h1>
                 <p className="no-orders-description">
                     Looks like you haven&apos;t placed any orders yet.
@@ -119,25 +140,29 @@ class Orders extends Component {
         )
     }
 
-    renderLoadingView = () => (
-        <div className="orders-loader-container">
-            <Loader type="ThreeDots" color="#0b69ff" height="50" width="50" />
-        </div>
-    )
+    renderLoadingView() {
+        return (
+            <div className="orders-loader-container">
+                <ThreeDots color="#0b69ff" height="50" width="50" />
+            </div>
+        )
+    }
 
-    renderFailureView = () => (
-        <div className="orders-error-view-container">
-            <h1 className="orders-failure-heading-text">Oops! Something Went Wrong</h1>
-            <p className="orders-failure-description">
-                We are having some trouble processing your request. Please try again.
-            </p>
-            <button type="button" className="orders-failure-button" onClick={this.getOrders}>
-                Retry
-            </button>
-        </div>
-    )
+    renderFailureView() {
+        return (
+            <div className="orders-error-view-container">
+                <h1 className="orders-failure-heading-text">Oops! Something Went Wrong</h1>
+                <p className="orders-failure-description">
+                    We are having some trouble processing your request. Please try again.
+                </p>
+                <button type="button" className="orders-failure-button" onClick={this.getOrders}>
+                    Retry
+                </button>
+            </div>
+        )
+    }
 
-    renderAllOrders = () => {
+    renderAllOrders() {
         const { apiStatus } = this.state
 
         switch (apiStatus) {
@@ -156,9 +181,7 @@ class Orders extends Component {
         return (
             <>
                 <Header />
-                <div className="orders-container">
-                    {this.renderAllOrders()}
-                </div>
+                <div className="orders-container">{this.renderAllOrders()}</div>
             </>
         )
     }

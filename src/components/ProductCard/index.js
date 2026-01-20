@@ -6,7 +6,8 @@ import './index.css'
 
 const ProductCard = (props) => {
     const { productData } = props
-    const { title, brand, image_url, rating, price, id } = productData
+    const { title, brand, imageUrl, image_url, rating, price, id } = productData
+    const image = imageUrl || image_url
 
     const { wishlistList, addWishlistItem, removeWishlistItem } = useContext(CartContext)
     const isWishlisted = wishlistList.some((item) => item.id === id)
@@ -23,7 +24,7 @@ const ProductCard = (props) => {
     return (
         <li className="product-item">
             <Link to={`/products/${id}`} className="link-item">
-                <img src={image_url} alt={title} className="thumbnail" />
+                <img src={image} alt={title} className="thumbnail" />
 
                 <div className="product-header">
                     <h1 className="title">{title}</h1>

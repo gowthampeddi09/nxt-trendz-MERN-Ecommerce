@@ -1,37 +1,31 @@
 # Deployment & Cloud Architecture Guide
 
 ## 1. Local Kubernetes Deployment (Minikube)
+try running the command again in your Administrator PowerShell:
 
+minikube start
+minikube tunnel
 You have successfully generated the configuration files. Follow these steps to deploy locally:
+
 
 ### Step 1: Build Docker Images
 We need to build the images inside Minikube's environment.
 
 **For Windows PowerShell:**
 ```powershell
-# 1. Start Minikube
-minikube start
-
-# 2. Point terminal to Minikube's Docker daemon
+# 1. Point terminal to Minikube's Docker daemon
 & minikube -p minikube docker-env --shell powershell | Invoke-Expression
 
-# 3. Build Backend
+# 2. Build Backend
 docker build -t nxt-backend:v1 ./server
 
-# 4. Build Frontend
-docker build -t nxt-frontend:v1 .
-```
-
-**For Git Bash / Mac / Linux:**
-```bash
-minikube start
-eval $(minikube docker-env)
-docker build -t nxt-backend:v1 ./server
+# 3. Build Frontend
+# (Note: Frontend Dockerfile has REACT_APP_API_URL=http://127.0.0.1:5000)
 docker build -t nxt-frontend:v1 .
 ```
 
 ### Step 2: Deploy to Cluster
-```bash
+```powershell
 # Apply all manifests
 kubectl apply -f k8s/
 
@@ -39,15 +33,18 @@ kubectl apply -f k8s/
 kubectl get pods -w
 ```
 
-### Step 3: Access Application
-```bash
-# Get the external URL for the frontend
-minikube service frontend-service
+### Step 3: Access Application (The Tunnel Method)
+**Prerequisite:** Ensure `minikube tunnel` is running in a separate Administrator window.
 
-# CRITICAL: Expose Backend to Localhost for Browser Access
-# Since the frontend is built to call http://127.0.0.1:5000, you must forward the port:
-kubectl port-forward svc/backend-service 5000:5000 &
+```powershell
+# 1. Check services
+kubectl get svc
+
+# 2. Access App
+# Frontend: http://127.0.0.1
+# Backend: http://127.0.0.1:5000
 ```
+Open your browser to: **http://127.0.0.1**
 
 ---
 

@@ -12,10 +12,7 @@ const protect = async (req, res, next) => {
         token = req.cookies.jwt_token
     }
     // Fallback to Header (Legacy support)
-    else if (
-        req.headers.authorization &&
-        req.headers.authorization.startsWith('Bearer')
-    ) {
+    else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         token = req.headers.authorization.split(' ')[1]
     }
 
@@ -47,4 +44,12 @@ const admin = (req, res, next) => {
     }
 }
 
-module.exports = { protect, admin }
+const prime = (req, res, next) => {
+    if (req.user && (req.user.role === 'prime' || req.user.role === 'admin')) {
+        next()
+    } else {
+        res.status(401).json({ error_msg: 'Prime access required' })
+    }
+}
+
+module.exports = { protect, admin, prime }

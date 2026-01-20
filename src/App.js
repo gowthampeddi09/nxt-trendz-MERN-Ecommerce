@@ -21,6 +21,7 @@ import Wishlist from './components/Wishlist'
 import Subscription from './components/Subscription'
 import PhotoStudio from './components/PhotoStudio'
 import PrimeDealsSection from './components/PrimeDealsSection'
+import AiChatWidget from './components/AiChatWidget'
 
 import './App.css'
 
@@ -177,6 +178,7 @@ const App = () => {
                 <Route path="/not-found" element={<NotFound />} />
                 <Route path="*" element={<Navigate to="/not-found" />} />
             </Routes>
+            <AiChatWidget />
         </CartContext.Provider>
     )
 }

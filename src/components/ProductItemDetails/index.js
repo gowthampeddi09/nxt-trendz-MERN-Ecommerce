@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import Cookies from 'js-cookie'
-import Loader from 'react-loader-spinner'
+import { ThreeDots } from 'react-loader-spinner'
 import { BsPlusSquare, BsDashSquare } from 'react-icons/bs'
 
 import API_BASE_URL from '../../config/api'
@@ -82,7 +82,7 @@ const ProductItemDetails = () => {
 
     const renderLoadingView = () => (
         <div className="products-details-loader-container">
-            <Loader type="ThreeDots" color="#0b69ff" height="50" width="50" />
+            <ThreeDots color="#0b69ff" height="50" width="50" />
         </div>
     )
 

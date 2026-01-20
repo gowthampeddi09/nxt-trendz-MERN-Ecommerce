@@ -70,7 +70,7 @@ const AllProductsSection = () => {
 
     const getProducts = async () => {
         setApiStatus(apiStatusConstants.inprogress)
-        const jwtToken = Cookies.get('jwt_token')
+        const jwtToken = Cookies.get('jwt_token') || Cookies.get('nxt_trendz_token')
 
         // Note: using fetchParams state inside async function
         const {
@@ -80,23 +80,58 @@ const AllProductsSection = () => {
             dateSearch: search,
         } = fetchParams
 
-        const apiUrl = `${API_BASE_URL}/products?sort_by=${sort}&category=${cat}&title_search=${search}&rating=${rate}&limit=100`
-        const options = {
-            headers: {
-                Authorization: `Bearer ${jwtToken}`,
-            },
+        // HYBRID SEARCH STRATEGY
+        // 1. If User Searches -> Use AI Semantic Search (Smart)
+        // 2. If Filter/Sort only -> Use Standard DB Query (Fast)
+
+        let apiUrl = `${API_BASE_URL}/products?sort_by=${sort}&category=${cat}&rating=${rate}&limit=100`
+        let options = {
+            headers: { Authorization: `Bearer ${jwtToken}` },
             method: 'GET',
         }
+
         try {
-            const response = await fetch(apiUrl, options)
-            if (response.ok) {
-                const fetchedData = await response.json()
+            let fetchedData = null
+
+            if (search && search.trim().length > 0) {
+                // Use AI Endpoint
+                apiUrl = `${API_BASE_URL}/ai/search`
+                options = {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${jwtToken}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: search }),
+                }
+
+                const response = await fetch(apiUrl, options)
+                if (response.ok) {
+                    const data = await response.json() // { results: [] }
+                    fetchedData = { products: data.results }
+                } else {
+                    // Fallback to standard regex if AI fails
+                    apiUrl = `${API_BASE_URL}/products?title_search=${search}`
+                    const fbRes = await fetch(apiUrl, {
+                        headers: { Authorization: `Bearer ${jwtToken}` },
+                    })
+                    if (fbRes.ok) fetchedData = await fbRes.json()
+                }
+            } else {
+                // Standard Fetch
+                const response = await fetch(apiUrl, options)
+                if (response.ok) {
+                    fetchedData = await response.json()
+                }
+            }
+
+            if (fetchedData) {
                 const updatedData = fetchedData.products.map((product) => ({
                     title: product.title,
                     brand: product.brand,
                     price: product.price,
                     id: product.id,
-                    image_url: product.image_url,
+                    imageUrl: product.image_url,
                     rating: product.rating,
                 }))
                 setProductsList(updatedData)
@@ -105,6 +140,7 @@ const AllProductsSection = () => {
                 setApiStatus(apiStatusConstants.failure)
             }
         } catch (e) {
+            console.error(e)
             setApiStatus(apiStatusConstants.failure)
         }
     }
@@ -190,27 +226,33 @@ const AllProductsSection = () => {
     }
 
     const renderLoader = () => (
-        <SkeletonTheme baseColor="#1e293b" highlightColor="#334155">
-            <div
-                className="products-loader-container"
-                style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                    gap: '24px',
-                    width: '100%',
-                }}
-            >
-                {Array(6)
-                    .fill()
-                    .map((_, i) => (
-                        <div key={i}>
-                            <Skeleton height={200} borderRadius={12} style={{ marginBottom: 12 }} />
-                            <Skeleton height={24} width="80%" style={{ marginBottom: 8 }} />
-                            <Skeleton height={20} width="60%" />
-                        </div>
-                    ))}
-            </div>
-        </SkeletonTheme>
+        <div className="all-products-container">
+            <SkeletonTheme baseColor="#1e293b" highlightColor="#334155">
+                <div
+                    className="products-loader-container"
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                        gap: '24px',
+                        width: '100%',
+                    }}
+                >
+                    {Array(6)
+                        .fill()
+                        .map((_, i) => (
+                            <div key={i}>
+                                <Skeleton
+                                    height={200}
+                                    borderRadius={12}
+                                    style={{ marginBottom: 12 }}
+                                />
+                                <Skeleton height={24} width="80%" style={{ marginBottom: 8 }} />
+                                <Skeleton height={20} width="60%" />
+                            </div>
+                        ))}
+                </div>
+            </SkeletonTheme>
+        </div>
     )
 
     const renderFailureView = () => (

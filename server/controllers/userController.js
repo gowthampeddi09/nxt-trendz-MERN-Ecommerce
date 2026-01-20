@@ -16,31 +16,45 @@ const generateToken = (id) => {
 // @desc    Auth user & get token
 // @route   POST /login
 // @access  Public
+/**
+ * @desc    Authenticates a user via Username/Email and Password.
+ * @route   POST /api/login
+ * @access  Public
+ * @param   {string} username - User's username OR email address.
+ * @param   {string} password - Raw password to compare against hashed record.
+ * @returns {Object} JSON containing success message and JWT access token.
+ */
 const authUser = asyncHandler(async (req, res) => {
     const { username, password } = req.body
 
+    // 1. normalize input: check both username and email fields
     const user = await User.findOne({
-        $or: [{ username: username }, { email: username }]
+        $or: [{ username: username }, { email: username }],
     })
 
-    console.log(`[Login Attempt] User: ${username}, Found: ${!!user}`)
+    console.log(`[Login Audit] User: ${username}, Success: ${!!user}`)
 
+    // 2. Security Check: Verify user exists AND password matches hash
     if (user && (await bcrypt.compare(password, user.password))) {
         const token = generateToken(user._id)
 
         res.json({
             message: 'Login Successful',
-            jwt_token: token
+            jwt_token: token,
         })
     } else {
-        res.status(400)
-        throw new Error('Invalid Username or Password')
+        // Return generic error to prevent user enumeration
+        res.status(401)
+        throw new Error('Invalid Credentials')
     }
 })
 
-// @desc    Register user
-// @route   POST /register
-// @access  Public
+/**
+ * @desc    Registers a new user and issues an initial JWT.
+ *          Initializes user with 'user' role and default credits.
+ * @route   POST /api/register
+ * @access  Public
+ */
 const registerUser = asyncHandler(async (req, res) => {
     const { username, password, email } = req.body
 
@@ -51,7 +65,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
     // Check if user exists (username or email)
     const userExists = await User.findOne({
-        $or: [{ username }, { email }]
+        $or: [{ username }, { email }],
     })
     if (userExists) {
         res.status(400)
@@ -68,7 +82,7 @@ const registerUser = asyncHandler(async (req, res) => {
         email,
         password: hashedPassword,
         role: 'user', // Default role
-        money: 10000 // Free credits for a "Startup" feel to buy things
+        money: 10000, // Free credits for a "Startup" feel to buy things
     })
 
     if (user) {
@@ -76,7 +90,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
         res.status(201).json({
             message: 'User registered successfully',
-            jwt_token: token // Sending token so frontend can use it if needed (though backend sets cookie if uncommented)
+            jwt_token: token, // Sending token so frontend can use it if needed (though backend sets cookie if uncommented)
         })
     } else {
         res.status(400)
@@ -90,7 +104,9 @@ const registerUser = asyncHandler(async (req, res) => {
 const googleLogin = asyncHandler(async (req, res) => {
     const { access_token } = req.body
 
-    const response = await fetch(`https://www.googleapis.com/oauth2/v3/userinfo?access_token=${access_token}`)
+    const response = await fetch(
+        `https://www.googleapis.com/oauth2/v3/userinfo?access_token=${access_token}`
+    )
 
     if (!response.ok) {
         res.status(400)
@@ -120,7 +136,7 @@ const googleLogin = asyncHandler(async (req, res) => {
             googleId,
             password: hashedPassword,
             role: 'user',
-            money: 10000
+            money: 10000,
         })
     } else {
         // Link googleId if not present
@@ -134,7 +150,7 @@ const googleLogin = asyncHandler(async (req, res) => {
 
     res.json({
         message: 'Google Login Success',
-        jwt_token: token
+        jwt_token: token,
     })
 })
 
@@ -172,7 +188,7 @@ const removeFromWishlist = asyncHandler(async (req, res) => {
     const productId = Number(req.params.id)
     const user = await User.findById(req.user._id)
 
-    user.wishlist = user.wishlist.filter(id => id !== productId)
+    user.wishlist = user.wishlist.filter((id) => id !== productId)
     await user.save()
 
     res.json({ message: 'Removed from wishlist', wishlist: user.wishlist })
@@ -191,9 +207,10 @@ const getUserProfile = asyncHandler(async (req, res) => {
             email: user.email,
             avatarUrl: user.avatarUrl,
             role: user.role || 'Member',
-            isPrime: user.role === 'admin' ? true : false,
+            isPrime: user.role === 'admin' || user.role === 'prime',
             joinDate: user.createdAt,
-            wishlistCount: user.wishlist ? user.wishlist.length : 0
+            wishlistCount: user.wishlist ? user.wishlist.length : 0,
+            cart: user.cart || [],
         })
     } else {
         res.status(404)
@@ -226,9 +243,41 @@ const updateUserProfile = asyncHandler(async (req, res) => {
             email: updatedUser.email,
             avatarUrl: updatedUser.avatarUrl,
             role: updatedUser.role,
-            isPrime: updatedUser.role === 'admin' ? true : false,
+            isPrime: updatedUser.role === 'admin' || updatedUser.role === 'prime',
             joinDate: updatedUser.createdAt,
         })
+    } else {
+        res.status(404)
+        throw new Error('User not found')
+    }
+})
+
+// @desc    Sync Cart (Merge/Overwrite)
+// @route   POST /cart
+// @access  Private
+// Logic: simpler approach -> Client sends full cart, server overwrites.
+// For "Merge", backend logic is harder. Let's assume standard "Last Write Wins" or Client does merging.
+// We will use "Overwrite" for simplicity in this MVP but document it.
+const syncCart = asyncHandler(async (req, res) => {
+    const { cart } = req.body // Expecting [{ product: id, quantity: n }]
+    const user = await User.findById(req.user._id)
+
+    if (user) {
+        user.cart = cart
+        await user.save()
+        res.json({ message: 'Cart Synced', cart: user.cart })
+    } else {
+        res.status(404)
+        throw new Error('User not found')
+    }
+})
+
+const mockUpgrade = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id)
+    if (user) {
+        user.role = 'prime'
+        await user.save()
+        res.json({ message: 'Mock Upgrade Successful', role: user.role, isPrime: true })
     } else {
         res.status(404)
         throw new Error('User not found')
@@ -243,6 +292,7 @@ module.exports = {
     addToWishlist,
     removeFromWishlist,
     getUserProfile,
-    updateUserProfile
+    updateUserProfile,
+    syncCart,
+    mockUpgrade,
 }
-
